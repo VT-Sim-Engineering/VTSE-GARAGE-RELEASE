@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AppInstaller xmlns="http://schemas.microsoft.com/appx/appinstaller/2018" Version="0.9.0.1" Uri="https://garage.vtseracing.com/VTSEGarage-beta.appinstaller">
+  <MainPackage Name="VTSEGarage" Publisher="CN=VTSE LLC, O=VTSE LLC, L=DENVER, S=Colorado, C=US, PostalCode=80203" Version="0.9.0.1" ProcessorArchitecture="x64" Uri="https://github.com/VT-Sim-Engineering/VTSE-GARAGE-RELEASE/releases/download/v0.9.0-beta.1/VTSEGarage.Package_0.9.0.1_x64.msix" />
+  <Dependencies>
+    <Package Name="Microsoft.WindowsAppRuntime.1.7" Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US" Version="7000.456.1632.0" ProcessorArchitecture="x64" Uri="https://github.com/VT-Sim-Engineering/VTSE-GARAGE-RELEASE/releases/download/v0.9.0-beta.1/Microsoft.WindowsAppRuntime.1.7.msix" />
+    <Package Name="Microsoft.VCLibs.140.00.UWPDesktop" Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US" Version="14.0.33728.0" ProcessorArchitecture="x64" Uri="https://github.com/VT-Sim-Engineering/VTSE-GARAGE-RELEASE/releases/download/v0.9.0-beta.1/Microsoft.VCLibs.x64.14.00.Desktop.appx" />
+    <Package Name="Microsoft.VCLibs.140.00" Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US" Version="14.0.33519.0" ProcessorArchitecture="x64" Uri="https://github.com/VT-Sim-Engineering/VTSE-GARAGE-RELEASE/releases/download/v0.9.0-beta.1/Microsoft.VCLibs.x64.14.00.appx" />
+  </Dependencies>
+  <UpdateSettings>
+    <OnLaunch HoursBetweenUpdateChecks="0" ShowPrompt="true" UpdateBlocksActivation="false" />
+    <AutomaticBackgroundTask />
+  </UpdateSettings>
+</AppInstaller>
