@@ -177,7 +177,9 @@ def changelog(prefix, name, rels):
     return (
         f'<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n'
         f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        f"<title>{escape(name)} changelog · VTSE</title>\n<style>\n{STYLE}\n</style>\n"
+        f"<title>{escape(name)} changelog · VTSE</title>\n"
+        f'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">\n'
+        f"<style>\n{STYLE}\n</style>\n"
         f'<header><a href="https://vtseracing.com"><img src="https://vtseracing.com/wp-content/uploads/2024/12/SiteLogo-300x240.png" alt="VTSE" width="100" height="80"></a></header>\n'
         f'<main>\n<a href="https://vtseracing.com/download-center/">← Download Center</a>\n'
         f"<h1>{escape(name)} changelog</h1>\n{sections}\n</main>\n"
