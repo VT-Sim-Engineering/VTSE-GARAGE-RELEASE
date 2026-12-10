@@ -68,7 +68,9 @@ def details(summary, inner):
 
 def indent(blocks):
     inner = "\n\n".join(blocks)
-    return block("group", f'<div class="wp-block-group" style="padding-left:1.5rem">{inner}</div>', {"style": {"spacing": {"padding": {"left": "1.5rem"}}}, "layout": {"type": "default"}})
+    attrs = {"style": {"spacing": {"padding": {"left": "1.5rem"}}, "border": {"left": {"color": "#cccccc", "style": "solid", "width": "2px"}}}, "layout": {"type": "default"}}
+    style = "border-left-color:#cccccc;border-left-style:solid;border-left-width:2px;padding-left:1.5rem"
+    return block("group", f'<div class="wp-block-group" style="{style}">{inner}</div>', attrs)
 
 
 def version(rel, prefix):
@@ -151,6 +153,8 @@ def downloads(rels):
     blocks, section = [], None
     for prefix, slug, sec, name, mine in groups(rels):
         if sec != section:
+            if section:
+                blocks.append(block("separator", '<hr class="wp-block-separator has-alpha-channel-opacity"/>'))
             blocks.append(heading(sec, 2))
             section = sec
         body = garage(mine, prefix, slug) if prefix == "garage-v" else item(mine, prefix, slug)
