@@ -154,7 +154,7 @@ def downloads(rels):
     for prefix, slug, sec, name, mine in groups(rels):
         if sec != section:
             if section:
-                blocks.append(block("separator", '<hr class="wp-block-separator has-alpha-channel-opacity"/>'))
+                blocks.append(block("separator", '<hr class="wp-block-separator has-alpha-channel-opacity is-style-wide"/>', {"className": "is-style-wide"}))
             blocks.append(heading(sec, 2))
             section = sec
         body = garage(mine, prefix, slug) if prefix == "garage-v" else item(mine, prefix, slug)
