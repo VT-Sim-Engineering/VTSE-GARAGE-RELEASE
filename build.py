@@ -8,10 +8,10 @@ from pathlib import Path
 REPO = "VT-Sim-Engineering/VTSE-GARAGE-RELEASE"
 SITE = "https://garage.vtseracing.com"
 ITEMS = [
-    ("garage-v", "VTSE Garage", "VTSE Garage"),
-    ("dfu-driver-v", "VTSE Garage", "STM32 DFU Driver"),
-    ("bbox-fw-v", "Button Box", "Firmware"),
-    ("esx-config-v", "ES/ESX Mod", "SimHub Config"),
+    ("garage-v", "garage", "VTSE Garage", "VTSE Garage"),
+    ("dfu-driver-v", "dfu-driver", "VTSE Garage", "STM32 DFU Driver"),
+    ("bbox-fw-v", "bbox-fw", "Button Box", "Firmware"),
+    ("esx-config-v", "esx-config", "ES/ESX Mod", "SimHub Config"),
 ]
 PAGES = {
     "garage-appinstaller": "",
@@ -66,11 +66,6 @@ def details(summary, inner):
     return block("details", f'<details class="wp-block-details"><summary>{escape(summary, False)}</summary>{inner}</details>')
 
 
-def notes(title, rel):
-    body = (rel.get("body_html") or "").strip()
-    return [details(title, block("html", body))] if body else []
-
-
 def version(rel, prefix):
     return "v" + rel["tag_name"][len(prefix):]
 
@@ -78,6 +73,12 @@ def version(rel, prefix):
 def date(rel):
     d = datetime.fromisoformat(rel["published_at"].replace("Z", "+00:00"))
     return f"{d.day} {d:%B %Y}"
+
+
+def stamp(rel, prefix, slug, label=""):
+    v = escape(version(rel, prefix))
+    url = escape(f"{SITE}/changelog/{slug}.html#{v}")
+    return f'{label}{v} · {date(rel)} · <a href="{url}" target="_blank" rel="noreferrer noopener">Changelog</a>'
 
 
 def size(n):
@@ -99,37 +100,31 @@ def split(rels):
     return stable, beta
 
 
-def garage(rels, prefix):
+def garage(rels, prefix, slug):
     stable, beta = split(rels)
     main = stable or beta
-    out = [para(f"{escape(version(main, prefix))} · {date(main)}")]
+    out = [para(stamp(main, prefix, slug))]
     links = [("Download VTSE Garage", f"{SITE}/Garage.appinstaller")] if stable else []
     if beta:
         links.append(("Beta" if stable else "Download VTSE Garage Beta", f"{SITE}/Garage-beta.appinstaller"))
     out.append(buttons(links))
     if beta and stable:
-        out.append(para(f"Beta: {escape(version(beta, prefix))} · {date(beta)}", small=True))
+        out.append(para(stamp(beta, prefix, slug, "Beta: "), small=True))
     out.append(para("Some school or work-managed PCs block installing apps from outside the Microsoft Store."))
     tpn = next((a for a in main["assets"] if a["name"] == "THIRD-PARTY-NOTICES.md"), None)
     if tpn:
         out.append(para(f'<a href="{escape(tpn["browser_download_url"])}">Licences</a>', small=True))
-    out += notes("What's new", main)
-    if beta and stable:
-        out += notes("What's new in Beta", beta)
     return out
 
 
-def item(rels, prefix):
+def item(rels, prefix, slug):
     stable, beta = split(rels)
     main = stable or beta
-    out = [para(f"{escape(version(main, prefix))} · {date(main)}")]
+    out = [para(stamp(main, prefix, slug))]
     out.append(asset_buttons(main, "Download" if stable else "Beta"))
     if beta and stable:
-        out.append(para(f"Beta: {escape(version(beta, prefix))} · {date(beta)}"))
+        out.append(para(stamp(beta, prefix, slug, "Beta: ")))
         out.append(asset_buttons(beta, "Beta"))
-    out += notes("What's new", main)
-    if beta and stable:
-        out += notes("What's new in Beta", beta)
     older = [r for r in rels if not r["prerelease"] and r is not stable]
     if older:
         rows = "\n\n".join(
@@ -140,22 +135,56 @@ def item(rels, prefix):
     return out
 
 
+def groups(rels):
+    for prefix, slug, sec, name in ITEMS:
+        mine = sorted((r for r in rels if r["tag_name"].startswith(prefix)), key=lambda r: r["published_at"], reverse=True)
+        if mine:
+            yield prefix, slug, sec, name, mine
+
+
 def downloads(rels):
     blocks, section = [], None
-    for prefix, sec, name in ITEMS:
-        mine = sorted((r for r in rels if r["tag_name"].startswith(prefix)), key=lambda r: r["published_at"], reverse=True)
-        if not mine:
-            continue
+    for prefix, slug, sec, name, mine in groups(rels):
         if sec != section:
             blocks.append(heading(sec, 2))
             section = sec
         if name != sec:
             blocks.append(heading(name, 3))
-        blocks += garage(mine, prefix) if prefix == "garage-v" else item(mine, prefix)
+        blocks += garage(mine, prefix, slug) if prefix == "garage-v" else item(mine, prefix, slug)
     return "\n\n".join(blocks) + "\n"
 
 
-def pages(rels):
+STYLE = """body{margin:0;background:#fff;color:#000;font:400 1.05rem/1.6 Inter,system-ui,sans-serif}
+header,main{max-width:760px;margin:0 auto;padding:24px 20px}
+header{padding-bottom:0}
+h1,h2{font-weight:600;line-height:1.2}
+h1{font-size:2.5rem;margin:16px 0 8px}
+h2{font-size:1.5rem;border-top:1px solid #e0e0e0;padding-top:24px}
+h2 small{color:#636363;font-size:.9rem;font-weight:400;margin-left:8px}
+a{color:#000}
+.beta{display:inline-block;background:#000;color:#fff;font-size:.75rem;padding:2px 8px;border-radius:4px;vertical-align:middle}
+pre{overflow:auto;background:#f5f5f5;padding:12px}
+img{max-width:100%}"""
+
+
+def changelog(prefix, name, rels):
+    sections = "\n".join(
+        f'<section id="{escape(version(r, prefix))}">\n<h2>{escape(version(r, prefix))}'
+        + (' <span class="beta">Beta</span>' if r["prerelease"] else "")
+        + f' <small>{date(r)}</small></h2>\n{(r.get("body_html") or "").strip()}\n</section>'
+        for r in rels
+    )
+    return (
+        f'<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n'
+        f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        f"<title>{escape(name)} changelog · VTSE</title>\n<style>\n{STYLE}\n</style>\n"
+        f'<header><a href="https://vtseracing.com"><img src="https://vtseracing.com/wp-content/uploads/2024/12/SiteLogo-300x240.png" alt="VTSE" width="100" height="80"></a></header>\n'
+        f'<main>\n<a href="https://vtseracing.com/download-center/">← Download Center</a>\n'
+        f"<h1>{escape(name)} changelog</h1>\n{sections}\n</main>\n"
+    )
+
+
+def pages(rels, shelf):
     root = Path("out/pages")
     root.mkdir(parents=True, exist_ok=True)
     (root / "index.html").write_text(
@@ -164,6 +193,9 @@ def pages(rels):
         '<link rel="canonical" href="https://vtseracing.com/download-center/">\n'
         '<a href="https://vtseracing.com/download-center/">VTSE Download Center</a>\n'
     )
+    (root / "changelog").mkdir(exist_ok=True)
+    for prefix, slug, _, name, mine in groups(shelf):
+        (root / "changelog" / f"{slug}.html").write_text(changelog(prefix, name, mine))
     for tag, sub in PAGES.items():
         rel = next((r for r in rels if r["tag_name"] == tag), None)
         for a in rel["assets"] if rel else []:
@@ -174,7 +206,7 @@ def pages(rels):
 
 
 rels = [r for r in releases() if not r["draft"]]
-shelf = [r for r in rels if any(r["tag_name"].startswith(p) for p, _, _ in ITEMS)]
+shelf = [r for r in rels if any(r["tag_name"].startswith(p) for p, *_ in ITEMS)]
 Path("out").mkdir(exist_ok=True)
 Path("out/downloads.html").write_text(downloads(shelf))
-pages(rels)
+pages(rels, shelf)
