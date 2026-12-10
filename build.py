@@ -66,6 +66,11 @@ def details(summary, inner):
     return block("details", f'<details class="wp-block-details"><summary>{escape(summary, False)}</summary>{inner}</details>')
 
 
+def indent(blocks):
+    inner = "\n\n".join(blocks)
+    return block("group", f'<div class="wp-block-group" style="padding-left:1.5rem">{inner}</div>', {"style": {"spacing": {"padding": {"left": "1.5rem"}}}, "layout": {"type": "default"}})
+
+
 def version(rel, prefix):
     return "v" + rel["tag_name"][len(prefix):]
 
@@ -148,9 +153,10 @@ def downloads(rels):
         if sec != section:
             blocks.append(heading(sec, 2))
             section = sec
+        body = garage(mine, prefix, slug) if prefix == "garage-v" else item(mine, prefix, slug)
         if name != sec:
-            blocks.append(heading(name, 3))
-        blocks += garage(mine, prefix, slug) if prefix == "garage-v" else item(mine, prefix, slug)
+            body = [indent([heading(name, 3)] + body)]
+        blocks += body
     return "\n\n".join(blocks) + "\n"
 
 
