@@ -77,8 +77,8 @@ def date(rel):
 
 def stamp(rel, prefix, slug, label=""):
     v = escape(version(rel, prefix))
-    url = escape(f"{SITE}/changelog/{slug}.html#{v}")
-    return f'{label}{v} · {date(rel)} · <a href="{url}" target="_blank" rel="noreferrer noopener">Changelog</a>'
+    url = escape(f"{SITE}/release-notes/{slug}.html#{v}")
+    return f'{label}{v} · {date(rel)} · <a href="{url}" target="_blank" rel="noreferrer noopener">Release notes</a>'
 
 
 def size(n):
@@ -167,7 +167,7 @@ pre{overflow:auto;background:#f5f5f5;padding:12px}
 img{max-width:100%}"""
 
 
-def changelog(prefix, name, rels):
+def release_notes(prefix, name, rels):
     sections = "\n".join(
         f'<section id="{escape(version(r, prefix))}">\n<h2>{escape(version(r, prefix))}'
         + (' <span class="beta">Beta</span>' if r["prerelease"] else "")
@@ -177,12 +177,12 @@ def changelog(prefix, name, rels):
     return (
         f'<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n'
         f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        f"<title>{escape(name)} changelog · VTSE</title>\n"
+        f"<title>{escape(name)} release notes · VTSE</title>\n"
         f'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">\n'
         f"<style>\n{STYLE}\n</style>\n"
         f'<header><a href="https://vtseracing.com"><img src="https://vtseracing.com/wp-content/uploads/2024/12/SiteLogo-300x240.png" alt="VTSE" width="100" height="80"></a></header>\n'
         f'<main>\n<a href="https://vtseracing.com/download-center/">← Download Center</a>\n'
-        f"<h1>{escape(name)} changelog</h1>\n{sections}\n</main>\n"
+        f"<h1>{escape(name)} release notes</h1>\n{sections}\n</main>\n"
     )
 
 
@@ -195,9 +195,9 @@ def pages(rels, shelf):
         '<link rel="canonical" href="https://vtseracing.com/download-center/">\n'
         '<a href="https://vtseracing.com/download-center/">VTSE Download Center</a>\n'
     )
-    (root / "changelog").mkdir(exist_ok=True)
+    (root / "release-notes").mkdir(exist_ok=True)
     for prefix, slug, _, name, mine in groups(shelf):
-        (root / "changelog" / f"{slug}.html").write_text(changelog(prefix, name, mine))
+        (root / "release-notes" / f"{slug}.html").write_text(release_notes(prefix, name, mine))
     for tag, sub in PAGES.items():
         rel = next((r for r in rels if r["tag_name"] == tag), None)
         for a in rel["assets"] if rel else []:
