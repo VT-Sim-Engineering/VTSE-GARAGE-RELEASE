@@ -38,12 +38,18 @@ jobs:
           name: downloads
       - run: |
           jq -Rs '{content: .}' downloads.html > body.json
-          code=$(curl -sS -o response.json -w '%{http_code}' -X PUT \
+          read -r code type < <(curl -sS -o response.json -w '%{http_code} %{content_type}' -X PUT \
             -u "$WP_USER:$WP_APP_PASSWORD" \
             -H 'Content-Type: application/json' --data-binary @body.json \
-            https://vtseracing.com/wp-json/wp/v2/blocks/801)
+            'https://vtseracing.com/wp-json/wp/v2/blocks/801?context=edit')
           echo "HTTP $code"
-          [ "$code" = 200 ] || { head -c 500 response.json; exit 1; }
+          echo "Content-Type: $type"
+          head -c 300 response.json; echo
+          [ "$code" = 200 ]
+          [ "${type%%;*}" = application/json ]
+          jq -e '.id == 801' response.json > /dev/null
+          jq -j .content.raw response.json | cmp - downloads.html
+          jq -r '"modified \(.modified)"' response.json
         env:
           WP_USER: ${{ secrets.WP_USER }}
           WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
