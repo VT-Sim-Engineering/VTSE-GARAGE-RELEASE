@@ -117,7 +117,6 @@ def garage(rels, prefix, slug):
     out.append(buttons(links))
     if beta and stable:
         out.append(para(stamp(beta, prefix, slug, "Beta: "), small=True))
-    out.append(para("Some school or work-managed PCs block installing apps from outside the Microsoft Store."))
     tpn = next((a for a in main["assets"] if a["name"] == "THIRD-PARTY-NOTICES.md"), None)
     if tpn:
         out.append(para(f'<a href="{escape(tpn["browser_download_url"])}">Licences</a>', small=True))
