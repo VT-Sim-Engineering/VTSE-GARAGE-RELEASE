@@ -38,7 +38,7 @@ jobs:
           name: downloads
       - run: |
           jq -Rs '{content: .}' downloads.html > body.json
-          read -r code type < <(curl -sS -o response.json -w '%{http_code} %{content_type}' -X PUT \
+          read -r code type < <(curl -sS -o response.json -w '%{http_code} %{content_type}\n' -X PUT \
             -u "$WP_USER:$WP_APP_PASSWORD" \
             -H 'Content-Type: application/json' --data-binary @body.json \
             'https://vtseracing.com/wp-json/wp/v2/blocks/801?context=edit')
