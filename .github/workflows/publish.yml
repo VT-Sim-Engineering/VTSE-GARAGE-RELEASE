@@ -50,6 +50,17 @@ jobs:
           jq -e '.id == 801' response.json > /dev/null
           jq -j .content.raw response.json | cmp - downloads.html
           jq -r '"modified \(.modified)"' response.json
+          read -r code type < <(curl -sS -o page.json -w '%{http_code} %{content_type}\n' -X POST \
+            -u "$WP_USER:$WP_APP_PASSWORD" \
+            -H 'Content-Type: application/json' --data '{}' \
+            'https://vtseracing.com/wp-json/wp/v2/pages/560?context=edit')
+          echo "HTTP $code"
+          echo "Content-Type: $type"
+          head -c 300 page.json; echo
+          [ "$code" = 200 ]
+          [ "${type%%;*}" = application/json ]
+          jq -e '.id == 560' page.json > /dev/null
+          jq -r '"page modified \(.modified)"' page.json
         env:
           WP_USER: ${{ secrets.WP_USER }}
           WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
